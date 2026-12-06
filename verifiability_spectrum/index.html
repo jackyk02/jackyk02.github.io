@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Verifiability Spectrum: Expanding the Frontier of Verification for AI Agents</title>
+<meta name="description" content="Position paper: verification is the binding constraint on AI agents. We propose a verifiability spectrum, the dimensions that constrain verification, and how verification scales.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✅</text></svg>">
+<style>
+  :root {
+    --fg: #1f2328; --muted: #57606a; --faint: #8c959f; --line: #e5e7eb; --bg-soft: #f6f8fa;
+    --t1: #0f7b5f; --t5: #c46a12; --accent: #0f7b5f; --accent-bg: #ecf6f2; --warn-bg: #fdf6e3;
+    --red: #c4382f; --green: #1a7f4b;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; color: var(--fg); background: #fff;
+    font: 17px/1.65 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+
+  header.hero { text-align: center; padding: 72px 0 36px; border-bottom: 1px solid var(--line); }
+  .kicker { font: 600 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--t1); }
+  h1 { font-size: clamp(30px, 4.6vw, 44px); line-height: 1.15; margin: 14px auto 16px; max-width: 760px; letter-spacing: -.01em; }
+  .sub { color: var(--muted); font-size: 19px; max-width: 680px; margin: 0 auto; }
+  .gradbar { height: 6px; max-width: 420px; margin: 28px auto 0; border-radius: 3px; background: linear-gradient(90deg, var(--t1), var(--t5)); }
+  .gradlabels { display: flex; justify-content: space-between; max-width: 420px; margin: 6px auto 0;
+    font: 600 11px/1 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
+  .gradlabels span:first-child { color: var(--t1); } .gradlabels span:last-child { color: var(--t5); }
+
+  nav.toc { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; padding: 16px 0; font-size: 15px;
+    border-bottom: 1px solid var(--line); position: sticky; top: 0; background: rgba(255,255,255,.96); z-index: 5; }
+  nav.toc a { color: var(--muted); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); }
+
+  section { padding: 40px 0 8px; }
+  h2 { font-size: 28px; line-height: 1.25; margin: 0 0 14px; scroll-margin-top: 70px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; scroll-margin-top: 70px; }
+  h4 { font-size: 16px; margin: 22px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  p, li { max-width: 74ch; }
+  ul, ol { padding-left: 22px; } li { margin: 4px 0; }
+
+  .abstract { background: var(--bg-soft); border-radius: 10px; padding: 22px 26px; margin: 36px 0 0; }
+  .abstract h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 8px; }
+  .abstract p { margin: 0; max-width: none; }
+
+  .thesis { border-left: 4px solid var(--accent); background: var(--accent-bg); padding: 16px 22px; border-radius: 0 8px 8px 0; margin: 20px 0; font-size: 18px; }
+  .thesis p { margin: 0; max-width: none; }
+  .note { background: var(--warn-bg); border-radius: 8px; padding: 14px 20px; margin: 18px 0; }
+  .note p { margin: 0; max-width: none; }
+
+  .claims { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 22px 0; }
+  .claim { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .claim .n { font: 600 12px/1 ui-monospace, Menlo, monospace; color: var(--t1); letter-spacing: .1em; }
+  .claim strong { display: block; font-size: 18px; margin: 6px 0 2px; }
+  .claim span { color: var(--muted); font-size: 15px; }
+  .claim a { text-decoration: none; color: inherit; }
+  .claim:hover { border-color: var(--accent); }
+
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 22px 0; }
+  .stat { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .stat b { font-size: 28px; display: block; line-height: 1.2; }
+  .stat span { color: var(--muted); font-size: 15px; }
+
+  figure { margin: 22px 0; text-align: center; }
+  figure img { max-width: 100%; height: auto; border-radius: 6px; }
+  figure.narrow img { max-width: 560px; width: 100%; }
+  figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 14px 0; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--bg-soft); font-weight: 600; }
+  td ul { margin: 4px 0; padding-left: 18px; }
+  .tier { display: inline-block; font: 600 12px/20px ui-monospace, Menlo, monospace; padding: 0 7px; border-radius: 4px; white-space: nowrap; }
+  .t1 { background: #e3f2ec; color: #0f6b52; } .t2 { background: #e8f1e6; color: #2e6b3a; }
+  .t3 { background: #eef0df; color: #5c6a1f; } .t4 { background: #fbefdc; color: #9a5a0e; } .t5 { background: #fde8d6; color: #a9530c; }
+  .up-bad { color: var(--red); font-weight: 600; } .up-good { color: var(--green); font-weight: 600; } .down-good { color: var(--green); font-weight: 600; }
+
+  .levers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 10px 0 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 15px; }
+  .levers div { padding: 10px 14px; border-right: 1px solid var(--line); }
+  .levers div:last-child { border-right: 0; }
+  .levers b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+
+  footer { border-top: 1px solid var(--line); margin-top: 56px; padding: 24px 0 64px; color: var(--muted); font-size: 14px; }
+  pre.bib { background: var(--bg-soft); border-radius: 8px; padding: 14px 16px; font-size: 13px; overflow-x: auto; text-align: left; }
+
+  @media (max-width: 720px) {
+    .claims, .stats, .levers { grid-template-columns: 1fr; }
+    .levers div { border-right: 0; border-bottom: 1px solid var(--line); }
+    nav.toc { position: static; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero wrap">
+  <div class="kicker">Position Paper · Draft</div>
+  <h1>The Verifiability Spectrum: Expanding the Frontier of Verification for AI Agents</h1>
+  <p class="sub">AI progress is increasingly limited not by what models can generate, but by what we can reliably verify.</p>
+  <div class="gradbar" aria-hidden="true"></div>
+  <div class="gradlabels" aria-hidden="true"><span>Verifier comes for free</span><span>Verifier must be learned</span></div>
+</header>
+
+<nav class="toc">
+  <a href="#thesis">Thesis</a>
+  <a href="#motivation">Motivation</a>
+  <a href="#spectrum">Spectrum</a>
+  <a href="#dimensions">Dimensions</a>
+  <a href="#scaling">Scaling</a>
+  <a href="#agenda">Research Agenda</a>
+  <a href="#related">Related Work</a>
+</nav>
+
+<main class="wrap">
+
+<div class="abstract">
+  <h2>Abstract</h2>
+  <p>Language models are extremely capable on tasks with cheap, reliable verifiers, such as math and coding, and fail in many domains where no such verifier exists. We argue that this jagged edge of capability tracks where reliable verification runs out, and that <strong>verification, not generation, is now the binding constraint on deploying AI agents</strong>. We make three contributions. First, a <strong>verifiability spectrum</strong> that orders tasks by the availability, cost, and reliability of ground truth, from programmatically checkable outputs to outputs judged only by human preference. Second, a set of <strong>verification dimensions</strong> (fidelity, reliability, cost and latency, risk and safety, and subjectivity) that describe what constrains verification at each point on the spectrum. Third, evidence that <strong>verification scales</strong> with test-time compute, training data, and model capability, each with a distinct cost–fidelity–latency trade-off. We call for verification to be built and measured as a first-class component of AI systems, separate from the agent it checks.</p>
+</div>
+
+<!-- Thesis -->
+<section id="thesis">
+  <h2>Thesis</h2>
+  <div class="thesis"><p>AI progress is increasingly constrained by our ability to reliably verify model outputs and agent behaviors. Verification should be treated as a <strong>first-class component of AI systems</strong>, with the goal of <strong>expanding the set of tasks that can be verified reliably and efficiently</strong>.</p></div>
+  <p>The paper separates three concepts, so that the taxonomy of verification problems stays distinct from the constraints on them and from the techniques for solving them:</p>
+  <div class="claims">
+    <div class="claim"><a href="#spectrum"><div class="n">01</div><strong>Verifiability spectrum</strong><span>Where we are</span></a></div>
+    <div class="claim"><a href="#dimensions"><div class="n">02</div><strong>Verification dimensions</strong><span>What constrains us</span></a></div>
+    <div class="claim"><a href="#scaling"><div class="n">03</div><strong>Verification scaling</strong><span>How we expand the frontier</span></a></div>
+  </div>
+</section>
+
+<!-- Motivation -->
+<section id="motivation">
+  <h2>Motivation: verification is the binding constraint</h2>
+  <p>Recent breakthroughs in mathematics and software engineering implicitly <em>“assume the existence of a reliable verifier.”</em> Where one exists, models improve quickly, through search at test time and reinforcement learning during training. Where none exists, progress stalls. The result is <strong>jagged intelligence</strong>: superhuman on some tasks, unreliable on neighboring ones.</p>
+  <figure class="narrow"><img src="assets/fig1.png" alt="Jagged intelligence: a growing star-shaped capability profile overlapping a circle of human-level capability"><figcaption>Jagged intelligence: capability grows unevenly across tasks.</figcaption></figure>
+
+  <p>Verifiable vs. non-verifiable is usually treated as a binary. We argue it is a spectrum. Consider outputs like these:</p>
+  <table>
+    <tr><th>Output</th><th style="width:220px">Tier</th><th>Why it is hard to verify</th></tr>
+    <tr><td>A lane change by an autonomous car</td><td><span class="tier t3">Tier 3 · Delayed / Expensive</span></td><td rowspan="2">Ground truth is a physical outcome: slow, costly, and sometimes unsafe to obtain</td></tr>
+    <tr><td>A grasp by a robot</td><td><span class="tier t3">Tier 3 · Delayed / Expensive</span></td></tr>
+    <tr><td>A medication order</td><td><span class="tier t4">Tier 4 · Expert Judgment</span></td><td rowspan="2">Ground truth is a professional applying a rubric: scarce and expensive</td></tr>
+    <tr><td>A contract</td><td><span class="tier t4">Tier 4 · Expert Judgment</span></td></tr>
+  </table>
+  <div class="note"><p><strong>We currently have no verifier that returns a trusted score for outputs like these.</strong> Expanding the frontier of verifiability means building one, and measuring how far it can be trusted.</p></div>
+
+  <div class="stats">
+    <div class="stat"><b>74%</b><span>of production agent deployments still rely on human evaluation (<em>Measuring Agents in Production</em>, 2025)</span></div>
+    <div class="stat"><b>69% → 92%</b><span>pairwise verification accuracy from newer models in twelve months</span></div>
+  </div>
+  <p>If the share of evaluation that relies on humans has not moved while generation advanced rapidly, verification practice is not keeping pace with generation. A follow-up to the <em>Measuring Agents in Production</em> study will test whether this share has held steady or shrunk.</p>
+</section>
+
+<!-- Spectrum -->
+<section id="spectrum">
+  <h2>1. The verifiability spectrum: where we are</h2>
+  <p>Existing research addresses specific aspects of verification but lacks a unifying framework. We characterize tasks by the <strong>availability, cost, and reliability of ground truth</strong>, ranging from formally verifiable tasks (math and coding), through expensive or delayed verification (robotics, autonomous driving, drug discovery), to subjective evaluation (writing, painting, music).</p>
+  <figure><img src="assets/spectrum.png" alt="Five tiers of the verifiability spectrum: Programmatic, Reference, Delayed/Expensive, Expert Judgment, Preference"><figcaption>The verifiability spectrum: five tiers, from verifiers that come for free to verifiers that must be learned.</figcaption></figure>
+
+  <table>
+    <tr><th style="width:220px">Tier</th><th>Trusted reference</th><th>Example domains</th></tr>
+    <tr><td><span class="tier t1">1 · Programmatic</span></td><td>Tests, simulators, proof checkers</td><td>Systems optimization, coding, mathematics</td></tr>
+    <tr><td><span class="tier t2">2 · Reference</span></td><td>Labeled reference answers</td><td>Document extraction, question answering</td></tr>
+    <tr><td><span class="tier t3">3 · Delayed / Expensive</span></td><td>Physical outcomes</td><td>Driving, robotics, wet-lab experiments</td></tr>
+    <tr><td><span class="tier t4">4 · Expert Judgment</span></td><td>Rubrics applied by professionals</td><td>Legal analysis, clinical analysis</td></tr>
+    <tr><td><span class="tier t5">5 · Preference</span></td><td>Human preference; no agreed answer</td><td>Writing, painting, open-ended tasks</td></tr>
+  </table>
+  <ul>
+    <li><strong>Reading the spectrum.</strong> Moving right, ground truth becomes scarcer, slower, and less agreed upon, so the verifier shifts from something we get for free to something that has to be learned.</li>
+    <li><strong>The frontier.</strong> The set of tasks for which a lightweight verifier matches the tier’s trusted reference closely enough, at a cost and latency the deployment can afford.</li>
+    <li><strong>Tasks can span tiers.</strong> Robotic manipulation involves objectively measurable physical outcomes and also subjective preferences over how the action is executed.</li>
+    <li><strong>Programmatic does not mean safe.</strong> A task being programmatically verifiable does not mean its execution is safe or reversible; the dimensions below capture this.</li>
+  </ul>
+</section>
+
+<!-- Dimensions -->
+<section id="dimensions">
+  <h2>2. Verification dimensions: what constrains us</h2>
+  <p>The spectrum orders tasks by ground-truth availability. Verifiability is not one-dimensional, so each task is also described along five dimensions:</p>
+  <table>
+    <tr><th style="width:170px">Dimension</th><th>Description</th></tr>
+    <tr><td>Fidelity</td><td>How closely a verifier agrees with the tier’s trusted reference: objective outcomes (Tiers 1–3), expert judgments (Tier 4), or human preferences (Tier 5)</td></tr>
+    <tr><td>Reliability</td><td>The false-accept and false-reject rates of an approximate verifier, how consistent its verdict is over repeated tries and across conditions, and how well verifiers agree with each other</td></tr>
+    <tr><td>Cost &amp; latency</td><td>Compute, time, financial cost, and human effort per verification</td></tr>
+    <tr><td>Risk &amp; safety</td><td>What is at stake when verification fails:
+      <ul>
+        <li><strong>Reversibility:</strong> whether an incorrect action can be undone, including transactional properties such as atomicity, isolation, and idempotency</li>
+        <li><strong>Failure consequences:</strong> the severity of failing to verify an action</li>
+        <li><strong>Behavioral safety:</strong> whether the behavior that produces an outcome is safe, not only the final outcome</li>
+      </ul></td></tr>
+    <tr><td>Subjectivity</td><td>Whether correctness depends on human preferences</td></tr>
+  </table>
+
+  <h3>The cost–fidelity–latency trade-off</h3>
+  <p>We map verification methods and domains by fidelity (agreement with a reliable reference), cost (how expensive verification is), and latency (how long a result takes).</p>
+  <figure class="narrow"><img src="assets/cost-fidelity.png" alt="Conceptual curve: verification fidelity falls as verification cost rises, from math and coding through robotics to drug discovery"><figcaption>Illustrative only: a conceptual cost–fidelity relationship, not measured data or a universal ordering of domains.</figcaption></figure>
+  <p>In domains such as database testing, systems optimization, and drug discovery, full verification can be very expensive, but a lightweight approximate verifier could provide useful feedback much sooner.</p>
+  <div class="thesis"><p><strong>The central question:</strong> can we achieve sufficiently high verification fidelity at a fraction of the cost and latency of conventional evaluation? And when can an approximate verifier <em>replace</em> an expensive evaluation, rather than only <em>complement</em> it?</p></div>
+</section>
+
+<!-- Scaling -->
+<section id="scaling">
+  <h2>3. Verification scaling: how we expand the frontier</h2>
+  <figure class="narrow"><img src="assets/frontier.png" alt="Conceptual plot: scaling verification pushes the frontier of reliability outward to more difficult tasks"><figcaption>Conceptual framework, not empirical data.</figcaption></figure>
+  <p>Verification is a capability that scales. We identify three levers, each of which moves a different corner of the cost–fidelity–latency trade-off.</p>
+
+  <h3>(a) Test-time compute</h3>
+  <p>With LLM-as-a-Verifier, verification accuracy improves consistently as we scale (1) the granularity of score tokens, (2) the number of repeated evaluations, and (3) the decomposition of evaluation criteria.</p>
+  <figure><img src="assets/fig2.png" alt="Verification accuracy rises with score token granularity, repeated evaluations, and criteria decomposition"></figure>
+  <div class="levers"><div><b>Cost</b><span class="up-bad">↑ up</span></div><div><b>Fidelity</b><span class="up-good">↑ up</span></div><div><b>Latency</b><span class="up-bad">↑ up</span></div></div>
+
+  <h3>(b) Training data</h3>
+  <p>For contrastive language models (CLMs) trained as verifiers, the test InfoNCE loss (verification loss) <em>L</em> follows a <strong>power law</strong> in training compute <em>C</em>, dataset size <em>D</em>, and model parameters <em>N</em>.</p>
+  <figure><img src="assets/clm-scaling.png" alt="Power-law scaling of CLM verification loss with compute, data, and parameters"></figure>
+  <div class="levers"><div><b>Cost</b><span class="down-good">↓ down</span></div><div><b>Fidelity</b><span class="up-good">↑ in-domain</span> · <span class="up-bad">↓ generalization</span></div><div><b>Latency</b><span class="down-good">↓ down</span></div></div>
+
+  <h3>(c) Verifier model capability</h3>
+  <p>Newer models are better verifiers out of the box. In twelve months, pairwise verification accuracy on Terminal-Bench 2.1 rose from <strong>69% (Haiku 4.5) to 92% (Fable 5.2)</strong>.</p>
+  <figure class="narrow"><img src="assets/fig3.png" alt="Pairwise verification accuracy rising across model generations from 69.4% to 92.2%"></figure>
+  <div class="levers"><div><b>Cost</b><span class="up-bad">↑ up</span></div><div><b>Fidelity</b><span class="up-good">↑ up</span></div><div><b>Latency</b><span class="up-bad">↑ up</span></div></div>
+</section>
+
+<!-- Agenda -->
+<section id="agenda">
+  <h2>A research agenda</h2>
+  <ol>
+    <li><strong>Map the spectrum.</strong> Place tasks across domains by the availability, cost, and reliability of ground truth, and let evidence refine the tiers rather than forcing tasks into predetermined categories. Build toward a fuller verifiability matrix (tasks × dimensions).</li>
+    <li><strong>Measure verification fidelity.</strong> Establish domain-appropriate metrics for how closely lightweight verifiers approximate trusted references, with one headline metric per tier so results compare across domains.</li>
+    <li><strong>Characterize the trade-offs.</strong> Study how verification quality changes with computational cost, evaluation latency, and access to ground truth, and identify when approximate verification can replace or complement expensive evaluation.</li>
+    <li><strong>Scale verification.</strong> Investigate how test-time compute, training data, and verifier capability improve fidelity and efficiency, enabling reliable evaluation of increasingly complex tasks.</li>
+    <li><strong>Verify behavior, not only outcomes.</strong> Account for reversibility, failure severity, and the safety of the process that produced an output.</li>
+    <li><strong>Build shared infrastructure.</strong> Open verifiers, per-domain benchmarks of (task, candidate, ground-truth outcome), and a common reporting standard, so the frontier of verifiability can be measured and advanced systematically.</li>
+  </ol>
+</section>
+
+<!-- Related -->
+<section id="related">
+  <h2>Related work</h2>
+  <table>
+    <tr><th style="width:150px">Topic</th><th>Reference</th><th>Relevance</th></tr>
+    <tr><td>Safety</td><td><a href="https://arxiv.org/abs/2605.19149">Agent Meltdowns: The Road to Hell Is Paved with Helpful Agents</a> (2026)</td><td>Benign, well-specified agent tasks can lead to unsafe actions after small environmental changes</td></tr>
+    <tr><td>Policy enforcement</td><td><a href="https://arxiv.org/abs/2609.26682">From Alignment to Access Control: A Framework for GenAI Policy Enforcement</a> (2026)</td><td>How GenAI applications define and enforce policy</td></tr>
+    <tr><td>Reversibility</td><td><a href="https://arxiv.org/abs/2404.06921">GoEX: Perspectives and Designs Towards a Runtime for Autonomous LLM Applications</a> (2024)</td><td>Post-facto validation of LLM actions, built on undo and damage confinement</td></tr>
+    <tr><td>Simulation</td><td><a href="https://llm-d.ai/blog/blis-evolving-llm-d-at-simulation-speed#what-is-blis">BLIS: Evolving llm-d at Simulation Speed</a> (2026)</td><td>Evaluating serving policies in a calibrated simulator before deployment</td></tr>
+    <tr><td>IT automation</td><td><a href="https://openreview.net/forum?id=YcWFCquBYo">ITBench authors</a> (NeurIPS 2026)</td><td>Verification challenges and approaches for IT automation agents</td></tr>
+    <tr><td>Verification scaling</td><td><a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/51173cf34c5faac9796a47dc2fdd3a71-Abstract-Conference.html">Are More LLM Calls All You Need? Towards the Scaling Properties of Compound AI Systems</a> (NeurIPS 2024)</td><td>Performance of vote-based compound systems can rise and then fall with more calls</td></tr>
+  </table>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <p><strong>Citation</strong> (draft, details to be updated)</p>
+  <pre class="bib">@article{verifiability_spectrum_2026,
+  title  = {The Verifiability Spectrum: Expanding the Frontier of Verification for AI Agents},
+  year   = {2026},
+  note   = {Position paper, in preparation}
+}</pre>
+</footer>
+
+</body>
+</html>
